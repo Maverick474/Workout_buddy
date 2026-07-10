@@ -7,7 +7,7 @@ export const workoutsReducer = (state, action) => {
         case "SET_WORKOUTS":
             return { workouts: action.payload }
         case "CREATE_WORKOUT":
-            return { workouts: [action.payload, ...state.workouts] }
+            return { workouts: [action.payload, ...(state.workouts || [])] }
         // DELETE: filters out the deleted workout by its _id
         case "DELETE_WORKOUT":
             return { workouts: state.workouts.filter(w => w._id !== action.payload._id) }

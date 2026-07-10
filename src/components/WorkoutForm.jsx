@@ -11,35 +11,62 @@ const WorkoutForm = () => {
     const [load, setLoad] = useState('')
     const [reps, setReps] = useState('')
     const [error, setError] = useState(null)
+    const [isLoading, setIsLoading] = useState(false)
 
     const handleSubmit = async (e) => {
         e.preventDefault()
+        setError(null)
+
         const trimmedTitle = title.trim()
+        const loadValue = Number(load)
+        const repsValue = Number(reps)
 
         if (!titleRegex.test(trimmedTitle)) {
             setError(titleMessage)
             return
         }
 
-        const workout = { title: trimmedTitle, load, reps }
-
-        const response = await fetch('/api/workouts/', {
-            method: "POST",
-            body: JSON.stringify(workout),
-            headers: getAuthHeaders()
-        })
-        const json = await response.json()
-
-        if (!response.ok) {
-            setError(json.error)
+        if (trimmedTitle.length < 5) {
+            setError('Exercise title must be at least 5 characters')
+            return
         }
 
-        if (response.ok) {
+        if (!load || loadValue < 1 || loadValue > 100) {
+            setError('Load must be between 1 and 100')
+            return
+        }
+
+        if (!reps || repsValue < 1 || repsValue > 100) {
+            setError('Reps must be between 1 and 100')
+            return
+        }
+
+        const workout = { title: trimmedTitle, load: loadValue, reps: repsValue }
+        setIsLoading(true)
+
+        try {
+            const response = await fetch('/api/workouts', {
+                method: 'POST',
+                body: JSON.stringify(workout),
+                headers: getAuthHeaders()
+            })
+            const json = await response.json()
+
+            if (!response.ok) {
+                setError(json.error || json.message || 'Could not create workout')
+                return
+            }
+
             setTitle('')
             setLoad('')
             setReps('')
-            setError(null)
             dispatch({ type: 'CREATE_WORKOUT', payload: json })
+        }
+        catch (error) {
+            setError('Could not connect to the server. Please try again.')
+        }
+        finally {
+            setIsLoading(false)
         }
     }
 
@@ -55,25 +82,30 @@ const WorkoutForm = () => {
                 title={titleMessage}
                 onChange={(e) => setTitle(e.target.value)}
                 value={title}
+                required
             />
 
             <label>Load (kg):</label>
             <input
                 type="number"
-                maxLength={50}
+                min="1"
+                max="100"
                 onChange={(e) => setLoad(e.target.value)}
                 value={load}
+                required
             />
 
             <label>Reps:</label>
             <input
                 type="number"
-                maxLength={50}
+                min="1"
+                max="100"
                 onChange={(e) => setReps(e.target.value)}
                 value={reps}
+                required
             />
 
-            <button>Add Workout</button>
+            <button disabled={isLoading}>{isLoading ? 'Adding...' : 'Add Workout'}</button>
             {error && <div className="error">{error}</div>}
         </form>
     )
