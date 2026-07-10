@@ -12,24 +12,30 @@ const Signin = () => {
         setIsLoading(true)
         setError(null)
 
-        const response = await fetch('/api/users/signin', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password })
-        })
+        try {
+            const response = await fetch('/api/users/signin', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            })
 
-        const json = await response.json()
-        setIsLoading(false)
+            const json = await response.json()
 
-        if (!response.ok) {
-            setError(json.message)
-        }
+            if (!response.ok) {
+                setError(json.message)
+                return
+            }
 
-        if (response.ok) {
             // Store user info/token in localStorage
             localStorage.setItem('user', JSON.stringify(json))
             // Redirect to home
             window.location.href = '/'
+        }
+        catch (error) {
+            setError('Could not connect to the server. Please try again.')
+        }
+        finally {
+            setIsLoading(false)
         }
     }
 

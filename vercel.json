@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "devorbisinternship-production.up.railway.app"
+      "destination": "https://devorbisinternship-production.up.railway.app/api/:path*"
     },
     {
       "source": "/(.*)",
